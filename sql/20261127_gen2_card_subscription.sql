@@ -1,4 +1,4 @@
--- AICard Gen2 Embedded Pro Monthly Subscription Table (12,000 credits / 30 days)
+-- AICard Gen2 Embedded Pro Monthly Subscription Table (20,000 credits / 30 days)
 CREATE TABLE IF NOT EXISTS `user_gen2_card_subscription` (
     `id`                   BIGINT       NOT NULL AUTO_INCREMENT COMMENT 'Primary Key',
     `user_id`              BIGINT       NOT NULL COMMENT 'HostApp Pro User ID',
