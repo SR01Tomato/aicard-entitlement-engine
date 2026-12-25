@@ -107,9 +107,9 @@ class CardEntitlementAndSubscriptionTest {
     }
 
     @Test
-    void upgradeGen2ProDeducts12000AndReleasesLock() {
+    void upgradeGen2ProDeducts20000AndReleasesLock() {
         when(subscriptionRepository.findByUserId(1004L)).thenReturn(null);
-        when(creditAccountGateway.getAvailableCredits(1004L)).thenReturn(new BigDecimal("15000"));
+        when(creditAccountGateway.getAvailableCredits(1004L)).thenReturn(new BigDecimal("25000"));
 
         Gen2CardSubscription sub = subscriptionService.activateOrRenew(1004L, true, "KEY-001", now);
 
@@ -118,7 +118,7 @@ class CardEntitlementAndSubscriptionTest {
         verify(creditAccountGateway, times(1)).deductCredits(
                 eq(1004L),
                 eq(CreditOperationType.GEN2_CARD_PRO_MONTHLY.getType()),
-                eq(new BigDecimal("12000")),
+                eq(new BigDecimal("20000")),
                 anyString(),
                 anyString()
         );
@@ -128,7 +128,7 @@ class CardEntitlementAndSubscriptionTest {
     @Test
     void upgradeInsufficientCreditsBlockedBeforeNegativeOverdraft() {
         when(subscriptionRepository.findByUserId(1005L)).thenReturn(null);
-        when(creditAccountGateway.getAvailableCredits(1005L)).thenReturn(new BigDecimal("11999"));
+        when(creditAccountGateway.getAvailableCredits(1005L)).thenReturn(new BigDecimal("19999"));
 
         EntitlementException ex = assertThrows(
                 EntitlementException.class,
@@ -158,7 +158,7 @@ class CardEntitlementAndSubscriptionTest {
     @Test
     void upgradeDbFailureTriggersAutomaticRefundAndAlert() {
         when(subscriptionRepository.findByUserId(1007L)).thenReturn(null);
-        when(creditAccountGateway.getAvailableCredits(1007L)).thenReturn(new BigDecimal("12000"));
+        when(creditAccountGateway.getAvailableCredits(1007L)).thenReturn(new BigDecimal("20000"));
         doThrow(new RuntimeException("DB connection lost")).when(subscriptionRepository).insert(any());
 
         assertThrows(RuntimeException.class, () -> subscriptionService.activateOrRenew(1007L, true, "KEY-FAIL", now));
@@ -166,7 +166,7 @@ class CardEntitlementAndSubscriptionTest {
         verify(creditAccountGateway, times(1)).refundCredits(
                 eq(1007L),
                 eq(CreditOperationType.GEN2_CARD_PRO_MONTHLY.getType()),
-                eq(new BigDecimal("12000")),
+                eq(new BigDecimal("20000")),
                 anyString(),
                 anyString()
         );
@@ -215,7 +215,7 @@ class CardEntitlementAndSubscriptionTest {
     @Test
     void upgradeDuplicateKeyTriggersRefundAndAlert() {
         when(subscriptionRepository.findByUserId(1011L)).thenReturn(null);
-        when(creditAccountGateway.getAvailableCredits(1011L)).thenReturn(new BigDecimal("12000"));
+        when(creditAccountGateway.getAvailableCredits(1011L)).thenReturn(new BigDecimal("20000"));
         doThrow(new UniqueConstraintViolationException("Duplicate entry for uk_user_id"))
                 .when(subscriptionRepository).insert(any());
 
@@ -227,7 +227,7 @@ class CardEntitlementAndSubscriptionTest {
         verify(creditAccountGateway, times(1)).refundCredits(
                 eq(1011L),
                 eq(CreditOperationType.GEN2_CARD_PRO_MONTHLY.getType()),
-                eq(new BigDecimal("12000")),
+                eq(new BigDecimal("20000")),
                 anyString(),
                 anyString()
         );
