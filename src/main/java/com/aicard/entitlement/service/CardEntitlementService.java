@@ -33,7 +33,7 @@ public class CardEntitlementService {
 
     /**
      * Configurable dual-track switch:
-     * false (default) = Gen2 Pro is strictly 12,000 credits/month subscription;
+     * false (default) = Gen2 Pro is strictly 20,000 credits/month subscription;
      * true = Gen2 Basic users may also pay per-use credits for individual Pro features.
      */
     @Setter
@@ -90,7 +90,7 @@ public class CardEntitlementService {
                 .setResolvedTier(TIER_GEN2_PRO)
                 .setCreditsRequired(BigDecimal.ZERO)
                 .setQuotaLimit(-1)
-                .setReason("Included in active AICard Gen2 Pro subscription (12,000 credits/month): " + feature.getDesc());
+                .setReason("Included in active AICard Gen2 Pro subscription (20,000 credits/month): " + feature.getDesc());
     }
 
     private EntitlementDecision evaluateGen2Basic(CardEntitlementFeature feature, Integer usedCount) {
@@ -137,7 +137,7 @@ public class CardEntitlementService {
                 if (payAsYouGoAddonEnabled) {
                     return requirePayg(TIER_GEN2_BASIC, new BigDecimal("30"), "Dual-track PAYG: 30 credits/call");
                 }
-                return deny(TIER_GEN2_BASIC, "UPGRADE_GEN2_PRO", "Deep Research requires AICard Gen2 Pro (12,000 credits/month)");
+                return deny(TIER_GEN2_BASIC, "UPGRADE_GEN2_PRO", "Deep Research requires AICard Gen2 Pro (20,000 credits/month)");
 
             case CARD_THEME_VIP:
             case MINDMAP_EXPORT:
