@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * AICard Gen2 embedded Pro monthly subscription lifecycle service (12,000 credits / 30 days).
+ * AICard Gen2 embedded Pro monthly subscription lifecycle service (20,000 credits / 30 days).
  * Production-hardened with:
  * 1. Per-user fail-fast distributed lock (try/finally unlock)
  * 2. Idempotency key replay protection
@@ -27,7 +27,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class Gen2CardSubscriptionService {
 
-    public static final BigDecimal MONTHLY_COST_CREDITS = new BigDecimal("12000");
+    public static final BigDecimal MONTHLY_COST_CREDITS = new BigDecimal("20000");
     public static final int MONTHLY_DURATION_DAYS = 30;
     public static final String SUB_LOCK_PREFIX = "aicard:gen2:sub:lock:";
 
@@ -107,13 +107,13 @@ public class Gen2CardSubscriptionService {
                 creditAccountGateway.refundCredits(
                         userId, opType, MONTHLY_COST_CREDITS, "Auto-refund on unique key conflict", operationNo + "_DUP_REFUND"
                 );
-                alertNotifier.sendWarning("Unique index conflict refunded 12000 credits, userId=" + userId + ", opNo=" + operationNo);
+                alertNotifier.sendWarning("Unique index conflict refunded 20000 credits, userId=" + userId + ", opNo=" + operationNo);
                 throw new EntitlementException(EntitlementException.CODE_DUPLICATE_REQUEST, "Duplicate submission");
             } catch (Exception e) {
                 creditAccountGateway.refundCredits(
                         userId, opType, MONTHLY_COST_CREDITS, "Auto-refund on DB persistence failure", operationNo + "_REFUND"
                 );
-                alertNotifier.sendWarning("DB persistence failure refunded 12000 credits, userId=" + userId + ", opNo=" + operationNo);
+                alertNotifier.sendWarning("DB persistence failure refunded 20000 credits, userId=" + userId + ", opNo=" + operationNo);
                 throw e;
             }
         } finally {
